@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>75 Medium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --iron:#1c1e20; --iron-2:#26292b; --plate:#2f3336;
+    --chalk:#e9e6df; --chalk-dim:#9a9d9f;
+    --copper:#c4633a; --copper-dim:#8a4629;
+    --line:#3a3d3f; --good:#7a9b76; --bad:#a85c5c;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--iron);color:var(--chalk);font-family:'Inter',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;padding-bottom:70px;}
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px 30px;}
+  header{margin-bottom:18px;}
+  .brand{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;line-height:0.9;display:flex;align-items:baseline;gap:10px;}
+  .brand .accent{color:var(--copper);}
+  .subline{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--chalk-dim);margin-top:6px;}
+  .day-counter{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--copper);margin-top:4px;letter-spacing:0.5px;}
+
+  .navbar{position:fixed;bottom:0;left:0;right:0;background:var(--iron-2);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:10;}
+  .navbtn{padding:12px 4px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--chalk-dim);letter-spacing:0.3px;cursor:pointer;}
+  .navbtn.active{color:var(--copper);}
+
+  .card{background:var(--iron-2);border:1px solid var(--line);border-radius:4px;padding:16px;margin-bottom:14px;}
+  .card-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.5px;margin-bottom:10px;}
+
+  .check-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);}
+  .check-row:last-child{border-bottom:none;}
+  .check-label{font-size:14px;}
+  .check-sub{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--chalk-dim);margin-top:2px;}
+  .toggle{width:44px;height:26px;background:var(--iron);border:1px solid var(--line);border-radius:14px;position:relative;cursor:pointer;flex-shrink:0;}
+  .toggle.on{background:var(--copper-dim);border-color:var(--copper);}
+  .toggle-dot{width:20px;height:20px;background:var(--chalk-dim);border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.15s;}
+  .toggle.on .toggle-dot{left:20px;background:var(--copper);}
+
+  .water-bar{height:10px;background:var(--iron);border-radius:5px;overflow:hidden;margin-bottom:14px;}
+  .water-fill{height:100%;background:var(--copper);transition:width 0.2s;}
+  .water-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .wbtn{background:var(--iron);border:1px solid var(--line);color:var(--chalk);font-family:'JetBrains Mono',monospace;font-size:13px;padding:12px 4px;border-radius:4px;text-align:center;cursor:pointer;}
+  .wbtn.reset{color:var(--bad);grid-column:span 4;margin-top:6px;font-size:11px;}
+
+  .daybar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:16px;}
+  .daybtn{background:var(--iron-2);border:1px solid var(--line);color:var(--chalk-dim);font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:10px 4px;border-radius:3px;text-align:center;cursor:pointer;}
+  .daybtn.active{background:var(--copper-dim);border-color:var(--copper);color:var(--chalk);}
+  .ex-name{font-family:'Bebas Neue',sans-serif;font-size:20px;margin-bottom:2px;}
+  .ex-target{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--chalk-dim);margin-bottom:10px;}
+  .set-row{display:grid;grid-template-columns:24px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px;}
+  .set-num{font-family:'JetBrains Mono',monospace;color:var(--chalk-dim);font-size:12px;}
+  .set-row input{background:var(--iron);border:1px solid var(--line);color:var(--chalk);font-family:'JetBrains Mono',monospace;font-size:14px;padding:9px 8px;border-radius:3px;width:100%;}
+  .set-row input:focus{outline:none;border-color:var(--copper);}
+  .lbl-row{display:grid;grid-template-columns:24px 1fr 1fr;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--chalk-dim);margin-bottom:6px;}
+  .last-time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--good);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);}
+
+  .save-btn{background:var(--copper);border:none;color:var(--iron);font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;padding:13px;border-radius:4px;width:100%;cursor:pointer;margin-top:6px;}
+  .save-msg{text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--good);margin-top:8px;min-height:15px;}
+
+  .meal-day{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--copper);margin-bottom:4px;letter-spacing:0.5px;}
+  .meal-item{font-size:13px;margin-bottom:8px;line-height:1.4;}
+  .meal-item b{color:var(--chalk-dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.3px;display:block;margin-bottom:1px;}
+
+  .photo-box{border:1px dashed var(--line);border-radius:4px;padding:24px 12px;text-align:center;cursor:pointer;margin-bottom:12px;}
+  .photo-box input{display:none;}
+  .photo-box-label{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--chalk-dim);}
+  .photo-preview{width:100%;border-radius:4px;margin-bottom:12px;display:block;}
+  .photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;}
+  .photo-thumb{aspect-ratio:1;background:var(--iron);border-radius:3px;overflow:hidden;position:relative;}
+  .photo-thumb img{width:100%;height:100%;object-fit:cover;}
+  .photo-thumb .pdate{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.6);font-family:'JetBrains Mono',monospace;font-size:8px;text-align:center;padding:2px;}
+
+  .streak-box{display:flex;gap:14px;margin-bottom:14px;}
+  .streak{flex:1;background:var(--iron);border-radius:4px;padding:12px;text-align:center;}
+  .streak-num{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--copper);}
+  .streak-lbl{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--chalk-dim);letter-spacing:0.3px;}
+
+  .empty{text-align:center;color:var(--chalk-dim);font-family:'JetBrains Mono',monospace;font-size:12px;padding:20px 0;}
+</style>
+</head>
+<body>
+<div class="wrap" id="root"><div class="empty">Loading...</div></div>
+<div class="navbar" id="navbar"></div>
+
+<script>
+const usingClaudeStorage = (typeof window.storage !== 'undefined');
+
+const store = {
+  async get(key){
+    if (usingClaudeStorage){
+      try { const r = await window.storage.get(key, false); return r ? r.value : null; }
+      catch(e){ return null; }
+    } else {
+      try { return localStorage.getItem(key); } catch(e){ return null; }
+    }
+  },
+  async set(key, value){
+    if (usingClaudeStorage){
+      try { await window.storage.set(key, value, false); return true; }
+      catch(e){ return false; }
+    } else {
+      try { localStorage.setItem(key, value); return true; }
+      catch(e){ return false; }
+    }
+  },
+  async remove(key){
+    if (usingClaudeStorage){
+      try { await window.storage.delete(key, false); } catch(e){}
+    } else {
+      try { localStorage.removeItem(key); } catch(e){}
+    }
+  },
+  async listKeys(prefix){
+    if (usingClaudeStorage){
+      try { const r = await window.storage.list(prefix, false); return r && r.keys ? r.keys : []; }
+      catch(e){ return []; }
+    } else {
+      try { return Object.keys(localStorage).filter(k => k.startsWith(prefix)); }
+      catch(e){ return []; }
+    }
+  }
+};
+
+const START_DATE = new Date('2026-07-06T00:00:00');
+const TOTAL_DAYS = 75;
+const WATER_GOAL = 100;
+
+const DAY_TYPES = {
+  back: { label: "BACK / BICEPS", short: "BACK", exercises: [
+    { name: "Pull-ups / Lat Pulldown", target: "4 x 8-10" },
+    { name: "Barbell / DB Row", target: "4 x 8-10" },
+    { name: "Seated Cable Row", target: "3 x 10-12" },
+    { name: "Barbell / DB Curl", target: "3 x 10" },
+    { name: "Hammer Curl", target: "3 x 10-12" },
+  ]},
+  chest: { label: "CHEST / TRICEPS", short: "CHEST", exercises: [
+    { name: "Bench Press", target: "4 x 6-8" },
+    { name: "Incline DB Press", target: "3 x 8-10" },
+    { name: "Dips / Close-Grip Bench", target: "3 x 8-10" },
+    { name: "Tricep Pushdown", target: "3 x 12" },
+  ]},
+  shoulders: { label: "SHOULDERS", short: "SHLD", exercises: [
+    { name: "Standing OHP", target: "4 x 6-8" },
+    { name: "DB Lateral Raise", target: "4 x 12-15" },
+    { name: "Rear Delt Fly", target: "3 x 12-15" },
+    { name: "Shrugs", target: "3 x 12" },
+  ]},
+  legs: { label: "LEGS", short: "LEGS", exercises: [
+    { name: "Squat", target: "4 x 6-8" },
+    { name: "Romanian Deadlift", target: "3 x 8-10" },
+    { name: "Leg Press", target: "3 x 10-12" },
+    { name: "Calf Raises", target: "3 x 15" },
+  ]},
+  outdoor: { label: "OUTDOOR", short: "OUT", exercises: [
+    { name: "Activity (hike/run/ruck/pickleball)", target: "45 min" },
+  ]}
+};
+
+const MEAL_OPTIONS = {
+  Breakfast: [
+    "Overnight oats — milk, cinnamon, fruit",
+    "3-egg scramble w/ spinach, tomatoes & cheese, avocado side",
+  ],
+  Lunch: [
+    "Grilled chicken over rice w/ broccoli",
+    "Turkey & cheese roll-up, cucumber, apple",
+    "Pre-made salad w/ chicken — own oil & vinegar dressing",
+    "Chicken & rice bowl w/ roasted veggies",
+  ],
+  Dinner: [
+    "Baked salmon (or tilapia/canned salmon), sweet potato, veggie",
+    "Ground beef taco bowls",
+    "Fish tacos, cabbage slaw, corn tortillas",
+    "Chicken breast, brussels sprouts",
+    "Grilled steak, roasted vegetables, sweet potato",
+  ],
+  Snacks: [
+    "Cottage cheese",
+    "Carrots & hummus",
+    "Apple with peanut butter",
+    "Homemade trail mix",
+    "Greek yogurt with blueberries",
+  ],
+};
+
+let tab = 'today';
+let workoutDayType = 'back';
+let workoutEntries = {};
+let extraNames = [];
+
+async function loadExtraNames(dateKey, dt){
+  const raw = await store.get('extras:' + dateKey + ':' + dt);
+  try { return raw ? JSON.parse(raw) : []; } catch(e){ return []; }
+}
+async function saveExtraNames(dateKey, dt){
+  await store.set('extras:' + dateKey + ':' + dt, JSON.stringify(extraNames));
+}
+
+function todayKey(d){ d = d || new Date(); return d.toISOString().slice(0,10); }
+function dayNumber(){
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.floor((now - START_DATE) / 86400000) + 1;
+}
+function weekKey(d){
+  d = d || new Date();
+  const day = d.getDay();
+  const diffToMonday = (day === 0 ? -6 : 1 - day);
+  const monday = new Date(d);
+  monday.setDate(d.getDate() + diffToMonday);
+  monday.setHours(0,0,0,0);
+  return todayKey(monday);
+}
+function daysSinceDate(dateStr){
+  const d1 = new Date(dateStr + 'T00:00:00');
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.floor((now - d1) / 86400000) + 1;
+}
+async function getStreakStart(key, defaultDate){
+  let v = await store.get(key);
+  if (!v){
+    v = defaultDate || todayKey();
+    await store.set(key, v);
+  }
+  return v;
+}
+function fmtDate(dstr){ const dt = new Date(dstr + 'T12:00:00'); return dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}); }
+
+async function getDay(dateKey){
+  const raw = await store.get('day:' + dateKey);
+  try { return raw ? JSON.parse(raw) : {}; } catch(e){ return {}; }
+}
+async function setDay(dateKey, data){
+  const cur = await getDay(dateKey);
+  await store.set('day:' + dateKey, JSON.stringify({...cur, ...data}));
+}
+
+async function calcStreak(field){
+  let streak = 0;
+  let d = new Date(); d.setHours(0,0,0,0);
+  while(true){
+    const key = todayKey(d);
+    const day = await getDay(key);
+    if (field === 'noDrink' && day.noDrink) { streak++; }
+    else if (field === 'water' && (day.water||0) >= WATER_GOAL) { streak++; }
+    else if (field === 'read' && day.read) { streak++; }
+    else { break; }
+    d.setDate(d.getDate() - 1);
+    if (streak > 200) break;
+  }
+  return streak;
+}
+
+async function getWaterPickCount(){
+  const wk = weekKey();
+  const raw = await store.get('waterpick:' + wk);
+  return raw ? parseInt(raw) : 0;
+}
+async function setWaterPickCount(n){
+  const wk = weekKey();
+  await store.set('waterpick:' + wk, String(Math.max(0, n)));
+}
+
+function blankEntries(dt){
+  const ex = DAY_TYPES[dt].exercises;
+  const entries = {};
+  const numSets = dt === 'outdoor' ? 1 : 4;
+  ex.forEach(e => { entries[e.name] = Array.from({length:numSets}, () => ({weight:'',reps:''})); });
+  return entries;
+}
+
+async function initWorkoutEntries(dt){
+  const entries = blankEntries(dt);
+  const dateKey = todayKey();
+
+  extraNames = await loadExtraNames(dateKey, dt);
+  extraNames.forEach(name => {
+    if (!entries[name]) entries[name] = Array.from({length:3}, () => ({weight:'',reps:''}));
+  });
+
+  const saved = await store.get('log:' + dateKey + ':' + dt);
+  if (saved){
+    try {
+      const rec = JSON.parse(saved);
+      rec.exercises.forEach(ex2 => {
+        if (entries[ex2.name]) ex2.sets.forEach((s,i) => { if (entries[ex2.name][i]) entries[ex2.name][i] = {...s}; });
+      });
+    } catch(e){}
+  }
+  return entries;
+}
+
+async function loadLastForExercise(name, excludeDateKey){
+  const keys = await store.listKeys('log:');
+  keys.sort().reverse();
+  for (const k of keys){
+    if (k.startsWith('log:' + excludeDateKey + ':')) continue;
+    const raw = await store.get(k);
+    try {
+      const rec = JSON.parse(raw);
+      const found = rec.exercises.find(e => e.name === name);
+      if (found && found.sets.length > 0) return { date: rec.date, sets: found.sets };
+    } catch(e){}
+  }
+  return null;
+}
+async function loadWorkoutHistory(){
+  const keys = await store.listKeys('log:');
+  keys.sort().reverse();
+  const out = [];
+  for (const k of keys.slice(0,10)){
+    const raw = await store.get(k);
+    try { if (raw) out.push(JSON.parse(raw)); } catch(e){}
+  }
+  return out;
+}
+async function autoSaveWorkout(){
+  const dateKey = todayKey();
+  const exercises = Object.keys(workoutEntries).map(name => ({
+    name, sets: workoutEntries[name].filter(s => s.weight !== '' || s.reps !== '')
+  })).filter(e => e.sets.length > 0);
+  if (exercises.length === 0) return;
+  const record = { date: dateKey, dayType: workoutDayType, dayLabel: DAY_TYPES[workoutDayType].label, exercises };
+  await store.set('log:' + dateKey + ':' + workoutDayType, JSON.stringify(record));
+  await setDay(dateKey, { workoutDone: true, workoutType: workoutDayType });
+}
+
+async function loadPhotos(){
+  const keys = await store.listKeys('photo:');
+  keys.sort().reverse();
+  const out = [];
+  for (const k of keys){
+    const src = await store.get(k);
+    if (src) out.push({ date: k.replace('photo:',''), src });
+  }
+  return out;
+}
+function handlePhotoUpload(file){
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = async function(){
+      const canvas = document.createElement('canvas');
+      const maxW = 500;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+      const dateKey = todayKey();
+      const ok = await store.set('photo:' + dateKey, dataUrl);
+      if (ok){
+        await setDay(dateKey, { photo: true });
+        await render();
+      } else {
+        alert('Storage full \u2014 try clearing old photos');
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function switchTab(t){ tab = t; await render(); }
+
+async function renderToday(){
+  const dateKey = todayKey();
+  const day = await getDay(dateKey);
+  const water = day.water || 0;
+  const pct = Math.min(100, Math.round((water / WATER_GOAL) * 100));
+  const waterPickCount = await getWaterPickCount();
+
+  const soberStart = await getStreakStart('soberStartDate', dateKey);
+  const soberDays = day.drankAlcohol === true ? 0 : daysSinceDate(soberStart);
+
+  const gambleStart = await getStreakStart('gambleStartDate', '2026-03-01');
+  const gambleDays = day.gambled === true ? 0 : daysSinceDate(gambleStart);
+
+  return `
+    <div class="card">
+      <div class="card-title">Morning Affirmations</div>
+      <div style="font-size:14px;line-height:1.7;">
+        <div style="margin-bottom:8px;"><b style="color:var(--copper);">1.</b> I always do what I say I am going to do, because my word is my bond.</div>
+        <div style="margin-bottom:8px;"><b style="color:var(--copper);">2.</b> Every rep, every glass of water, every page \u2014 it's all building the same thing.</div>
+        <div style="margin-bottom:8px;"><b style="color:var(--copper);">3.</b> I handle hard things well. I've done it before and I'll do it today.</div>
+        <div style="margin-bottom:8px;"><b style="color:var(--copper);">4.</b> I am bettering myself for my own approval, not anyone else's.</div>
+        <div style="margin-bottom:8px;"><b style="color:var(--copper);">5.</b> I matter and what I have to offer this world also matters.</div>
+        <div style="margin-bottom:8px;"><b style="color:var(--copper);">6.</b> All that I need comes to me at the right time and place in this life.</div>
+        <div style="margin-bottom:8px;"><b style="color:var(--copper);">7.</b> I breathe deeply, exercise regularly, and feed only good nutritious food to my body.</div>
+        <div style="margin-bottom:8px;"><b style="color:var(--copper);">8.</b> Self-confidence is what I thrive on. Nothing is impossible, and life is great.</div>
+        <div><b style="color:var(--copper);">9.</b> I always see only the good in others. I attract only positive, confident people.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Today's Checklist</div>
+      <div class="check-row">
+        <div><div class="check-label">Workout</div><div class="check-sub">${day.workoutDone ? 'Logged \u2014 ' + (DAY_TYPES[day.workoutType]?.label || '') : 'Not logged yet'}</div></div>
+        <div class="toggle ${day.workoutDone?'on':''}" data-action="goto-workout"><div class="toggle-dot"></div></div>
+      </div>
+      <div class="check-row" style="flex-direction:column;align-items:stretch;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <div><div class="check-label">Water \u2014 ${water} / ${WATER_GOAL} oz</div><div class="check-sub">${pct}% of goal</div></div>
+        </div>
+        <div class="water-bar"><div class="water-fill" style="width:${pct}%;"></div></div>
+        <div class="water-btns">
+          <div class="wbtn" data-water="10">+10oz</div>
+          <div class="wbtn" data-water="20">+20oz</div>
+          <div class="wbtn" data-water="30">+30oz</div>
+          <div class="wbtn" data-water="-10">-10oz</div>
+          <div class="wbtn reset" data-water="reset">Reset today's water</div>
+        </div>
+      </div>
+      <div class="check-row" style="flex-direction:column;align-items:stretch;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <div><div class="check-label">Reading</div><div class="check-sub">Mindfulness \u2014 Williams & Penman</div></div>
+          <div class="toggle ${day.read?'on':''}"><div class="toggle-dot"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="number" inputmode="numeric" id="read-minutes-input" placeholder="minutes" value="${day.readMinutes || ''}" style="background:var(--iron);border:1px solid var(--line);color:var(--chalk);font-family:'JetBrains Mono',monospace;font-size:14px;padding:9px 8px;border-radius:3px;width:100px;">
+          <div class="check-sub">${day.readMinutes ? (day.readMinutes >= 10 ? 'Completed \u2014 10+ min' : (10 - day.readMinutes) + ' min short of goal') : 'Enter minutes read'}</div>
+        </div>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">Photo taken</div><div class="check-sub">${day.photo ? 'Saved today' : 'Not yet'}</div></div>
+        <div class="toggle ${day.photo?'on':''}" data-action="goto-photo"><div class="toggle-dot"></div></div>
+      </div>
+      <div class="check-row" style="flex-direction:column;align-items:stretch;">
+        <div class="check-label" style="margin-bottom:8px;">Did you drink alcohol today?</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="wbtn ${day.drankAlcohol === false ? 'reset' : ''}" style="${day.drankAlcohol === false ? 'border-color:var(--good);color:var(--good);' : ''}" data-drank="no">No</div>
+          <div class="wbtn ${day.drankAlcohol === true ? 'reset' : ''}" style="${day.drankAlcohol === true ? 'border-color:var(--bad);color:var(--bad);' : ''}" data-drank="yes">Yes</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Alcohol-Free Streak</div>
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--copper);">${soberDays}</div>
+        <div class="check-sub">DAY${soberDays === 1 ? '' : 'S'} ALCOHOL-FREE</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Gambling</div>
+      <div class="check-row" style="flex-direction:column;align-items:stretch;border-bottom:none;padding-bottom:0;">
+        <div class="check-label" style="margin-bottom:8px;">Did you gamble today?</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="wbtn" style="${day.gambled === false ? 'border-color:var(--good);color:var(--good);' : ''}" data-gambled="no">No</div>
+          <div class="wbtn" style="${day.gambled === true ? 'border-color:var(--bad);color:var(--bad);' : ''}" data-gambled="yes">Yes</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:14px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--copper);">${gambleDays}</div>
+        <div class="check-sub">DAY${gambleDays === 1 ? '' : 'S'} SINCE LAST GAMBLE</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Supplements & Meds</div>
+      <div class="check-row">
+        <div class="check-label">Creatine monohydrate</div>
+        <div class="toggle ${day.creatine?'on':''}" data-toggle="creatine"><div class="toggle-dot"></div></div>
+      </div>
+      <div class="check-row">
+        <div class="check-label">Anti-anxiety \u2014 morning</div>
+        <div class="toggle ${day.antiAnxietyAM?'on':''}" data-toggle="antiAnxietyAM"><div class="toggle-dot"></div></div>
+      </div>
+      <div class="check-row">
+        <div class="check-label">Anti-anxiety \u2014 4:00pm</div>
+        <div class="toggle ${day.antiAnxietyPM?'on':''}" data-toggle="antiAnxietyPM"><div class="toggle-dot"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Water Pick (3x / week)</div>
+      <div style="text-align:center;margin-bottom:10px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--copper);">${waterPickCount} / 3</div>
+        <div class="check-sub">THIS WEEK</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="wbtn" data-waterpick="1">+1 use</div>
+        <div class="wbtn reset" data-waterpick="-1">-1</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Today's Meals</div>
+      ${renderMealSelectors(day)}
+    </div>
+  `;
+}
+
+function renderMealSelectors(day){
+  return Object.keys(MEAL_OPTIONS).map(mealType => {
+    const key = 'meal_' + mealType;
+    const current = day[key] || '';
+    const options = MEAL_OPTIONS[mealType].map(opt =>
+      `<option value="${opt}" ${opt === current ? 'selected' : ''}>${opt}</option>`
+    ).join('');
+    return `
+      <div style="margin-bottom:12px;">
+        <div class="check-sub" style="text-transform:uppercase;margin-bottom:4px;">${mealType}</div>
+        <select data-meal-type="${mealType}" style="background:var(--iron);border:1px solid var(--line);color:var(--chalk);font-size:13px;padding:9px 8px;border-radius:4px;width:100%;">
+          <option value="" ${current ? '' : 'selected'}>Choose ${mealType.toLowerCase()}...</option>
+          ${options}
+        </select>
+      </div>
+    `;
+  }).join('');
+}
+
+async function renderWorkout(){
+  const dt = DAY_TYPES[workoutDayType];
+  let daybarHtml = Object.keys(DAY_TYPES).map(key => {
+    const active = key === workoutDayType ? 'active' : '';
+    return `<div class="daybtn ${active}" data-workoutday="${key}">${DAY_TYPES[key].short}</div>`;
+  }).join('');
+
+  let cardsHtml = '';
+  const dateKeyNow = todayKey();
+  for (const ex of dt.exercises){
+    const last = await loadLastForExercise(ex.name, dateKeyNow);
+    let lastHtml = '';
+    if (last){
+      const setsStr = last.sets.map(s => `${s.weight||'-'}lb\u00d7${s.reps||'-'}`).join('  ');
+      lastHtml = `<div class="last-time">LAST (${fmtDate(last.date)}): ${setsStr}</div>`;
+    }
+    const rows = workoutEntries[ex.name].map((s, idx) => `
+      <div class="set-row">
+        <div class="set-num">${idx+1}</div>
+        <input type="number" inputmode="decimal" placeholder="lbs" value="${s.weight}" data-ex="${ex.name}" data-idx="${idx}" data-field="weight">
+        <input type="number" inputmode="numeric" placeholder="reps" value="${s.reps}" data-ex="${ex.name}" data-idx="${idx}" data-field="reps">
+      </div>`).join('');
+    cardsHtml += `
+      <div class="card">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-target">TARGET ${ex.target}</div>
+        <div class="lbl-row"><div></div><div>WEIGHT</div><div>REPS</div></div>
+        ${rows}
+        ${lastHtml}
+      </div>`;
+  }
+
+  let extraCardsHtml = '';
+  extraNames.forEach(name => {
+    if (!workoutEntries[name]) return;
+    const rows = workoutEntries[name].map((s, idx) => `
+      <div class="set-row">
+        <div class="set-num">${idx+1}</div>
+        <input type="number" inputmode="decimal" placeholder="lbs" value="${s.weight}" data-ex="${name}" data-idx="${idx}" data-field="weight">
+        <input type="number" inputmode="numeric" placeholder="reps" value="${s.reps}" data-ex="${name}" data-idx="${idx}" data-field="reps">
+      </div>`).join('');
+    extraCardsHtml += `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div class="ex-name">${name}</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--bad);cursor:pointer;padding:4px;" data-remove-extra="${name}">REMOVE</div>
+        </div>
+        <div class="ex-target">ADDED TODAY</div>
+        <div class="lbl-row"><div></div><div>WEIGHT</div><div>REPS</div></div>
+        ${rows}
+      </div>`;
+  });
+
+  const addExtraHtml = `
+    <div class="card">
+      <div class="card-title" style="font-size:16px;">Add extra exercise or activity</div>
+      <input type="text" id="extra-name-input" placeholder="e.g. Farmer's carries" style="background:var(--iron);border:1px solid var(--line);color:var(--chalk);font-size:14px;padding:10px;border-radius:4px;width:100%;margin-bottom:10px;">
+      <button class="save-btn" id="add-extra-btn" style="background:var(--iron-2);border:1px solid var(--line);color:var(--chalk);">ADD TO TODAY'S SESSION</button>
+    </div>
+  `;
+
+  const history = await loadWorkoutHistory();
+  let histHtml = history.length === 0 ? `<div class="empty">No sessions logged yet</div>` :
+    history.map(rec => `
+      <div style="border-left:2px solid var(--copper-dim);padding-left:10px;margin-bottom:12px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--copper);margin-bottom:3px;">${fmtDate(rec.date)} \u2014 ${rec.dayLabel}</div>
+        ${rec.exercises.map(e => `<div style="font-size:12px;color:var(--chalk-dim);">${e.name}: ${e.sets.map(s=>`${s.weight||'-'}\u00d7${s.reps||'-'}`).join(', ')}</div>`).join('')}
+      </div>`).join('');
+
+  return `
+    <div class="daybar">${daybarHtml}</div>
+    ${cardsHtml}
+    ${extraCardsHtml}
+    ${addExtraHtml}
+    <div class="save-msg">Autosaves as you type</div>
+    <div class="card" style="margin-top:20px;">
+      <div class="card-title">Recent History</div>
+      ${histHtml}
+    </div>
+  `;
+}
+
+async function renderMeals(){
+  const dateKey = todayKey();
+  const day = await getDay(dateKey);
+  return `
+    <div class="card">
+      <div class="card-title">Choose Today's Meals</div>
+      ${renderMealSelectors(day)}
+    </div>
+    <div class="card">
+      <div class="card-title">All Options</div>
+      ${Object.keys(MEAL_OPTIONS).map(mealType => `
+        <div class="meal-day">${mealType.toUpperCase()}</div>
+        ${MEAL_OPTIONS[mealType].map(opt => `<div class="meal-item">${opt}</div>`).join('')}
+      `).join('')}
+    </div>
+  `;
+}
+
+async function renderPhotos(){
+  const photos = await loadPhotos();
+  const dateKey = todayKey();
+  const todayPhoto = photos.find(p => p.date === dateKey);
+  return `
+    <div class="card">
+      <div class="card-title">Today's Photo</div>
+      ${todayPhoto ? `<img class="photo-preview" src="${todayPhoto.src}">` : ''}
+      <label class="photo-box">
+        <div class="photo-box-label">${todayPhoto ? 'Tap to retake' : 'Tap to take / upload photo'}</div>
+        <input type="file" accept="image/*" id="photo-input">
+      </label>
+    </div>
+    <div class="card">
+      <div class="card-title">Photo Log (${photos.length})</div>
+      ${photos.length === 0 ? `<div class="empty">No photos yet</div>` : `<div class="photo-grid">${photos.map(p => `<div class="photo-thumb"><img src="${p.src}"><div class="pdate">${p.date.slice(5)}</div></div>`).join('')}</div>`}
+    </div>
+  `;
+}
+
+async function render(){
+  const root = document.getElementById('root');
+  let body = '';
+  if (tab === 'today') body = await renderToday();
+  else if (tab === 'workout') body = await renderWorkout();
+  else if (tab === 'meals') body = await renderMeals();
+  else if (tab === 'photo') body = await renderPhotos();
+
+  root.innerHTML = `
+    <header>
+      <div class="brand">75<span class="accent">MEDIUM</span></div>
+      <div class="subline">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} \u2014 ERIC'S RULES</div>
+      <div class="day-counter">DAY ${dayNumber()} OF ${TOTAL_DAYS}</div>
+    </header>
+    ${body}
+  `;
+
+  const nav = document.getElementById('navbar');
+  nav.innerHTML = ['today','workout','meals','photo'].map(t => `<div class="navbtn ${tab===t?'active':''}" data-tab="${t}">${t.toUpperCase()}</div>`).join('');
+  nav.querySelectorAll('.navbtn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+  root.querySelectorAll('.daybtn').forEach(btn => btn.addEventListener('click', async () => {
+    workoutDayType = btn.dataset.workoutday;
+    workoutEntries = await initWorkoutEntries(workoutDayType);
+    await render();
+  }));
+  root.querySelectorAll('.set-row input').forEach(inp => inp.addEventListener('input', async (e) => {
+    workoutEntries[e.target.dataset.ex][parseInt(e.target.dataset.idx)][e.target.dataset.field] = e.target.value;
+    await autoSaveWorkout();
+  }));
+
+  const addExtraBtn = document.getElementById('add-extra-btn');
+  if (addExtraBtn) addExtraBtn.addEventListener('click', async () => {
+    const input = document.getElementById('extra-name-input');
+    const name = input.value.trim();
+    if (!name) return;
+    if (!workoutEntries[name]){
+      workoutEntries[name] = Array.from({length:3}, () => ({weight:'',reps:''}));
+    }
+    if (!extraNames.includes(name)) extraNames.push(name);
+    const dateKey = todayKey();
+    await saveExtraNames(dateKey, workoutDayType);
+    await render();
+  });
+  root.querySelectorAll('[data-remove-extra]').forEach(el => el.addEventListener('click', async () => {
+    const name = el.dataset.removeExtra;
+    extraNames = extraNames.filter(n => n !== name);
+    delete workoutEntries[name];
+    const dateKey = todayKey();
+    await saveExtraNames(dateKey, workoutDayType);
+    await autoSaveWorkout();
+    await render();
+  }));
+
+  root.querySelectorAll('[data-toggle]').forEach(el => el.addEventListener('click', async () => {
+    const field = el.dataset.toggle;
+    const dateKey = todayKey();
+    const day = await getDay(dateKey);
+    await setDay(dateKey, { [field]: !day[field] });
+    await render();
+  }));
+
+  const readInput = document.getElementById('read-minutes-input');
+  if (readInput) readInput.addEventListener('input', async (e) => {
+    const dateKey = todayKey();
+    const minutes = e.target.value === '' ? 0 : parseInt(e.target.value);
+    await setDay(dateKey, { readMinutes: minutes, read: minutes >= 10 });
+  });
+  if (readInput) readInput.addEventListener('blur', () => { render(); });
+
+  root.querySelectorAll('[data-meal-type]').forEach(sel => sel.addEventListener('change', async (e) => {
+    const dateKey = todayKey();
+    await setDay(dateKey, { ['meal_' + e.target.dataset.mealType]: e.target.value });
+  }));
+
+  root.querySelectorAll('[data-drank]').forEach(el => el.addEventListener('click', async () => {
+    const dateKey = todayKey();
+    const drank = el.dataset.drank === 'yes';
+    await setDay(dateKey, { drankAlcohol: drank });
+    if (drank){
+      const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+      await store.set('soberStartDate', todayKey(tomorrow));
+    }
+    await render();
+  }));
+
+  root.querySelectorAll('[data-gambled]').forEach(el => el.addEventListener('click', async () => {
+    const dateKey = todayKey();
+    const gambled = el.dataset.gambled === 'yes';
+    await setDay(dateKey, { gambled });
+    if (gambled){
+      const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+      await store.set('gambleStartDate', todayKey(tomorrow));
+    }
+    await render();
+  }));
+
+  root.querySelectorAll('[data-waterpick]').forEach(el => el.addEventListener('click', async () => {
+    const cur = await getWaterPickCount();
+    await setWaterPickCount(cur + parseInt(el.dataset.waterpick));
+    await render();
+  }));
+  root.querySelectorAll('[data-action]').forEach(el => el.addEventListener('click', () => {
+    const action = el.dataset.action;
+    if (action === 'goto-workout') switchTab('workout');
+    if (action === 'goto-photo') switchTab('photo');
+  }));
+
+  root.querySelectorAll('[data-water]').forEach(el => el.addEventListener('click', async () => {
+    const val = el.dataset.water;
+    const dateKey = todayKey();
+    const day = await getDay(dateKey);
+    let water = day.water || 0;
+    if (val === 'reset') water = 0;
+    else water = Math.max(0, water + parseInt(val));
+    await setDay(dateKey, { water });
+    await render();
+  }));
+
+  const photoInput = document.getElementById('photo-input');
+  if (photoInput) photoInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) handlePhotoUpload(e.target.files[0]);
+  });
+}
+
+(async function init(){
+  workoutEntries = await initWorkoutEntries(workoutDayType);
+  await render();
+})();
+</script>
+</body>
+</html>
